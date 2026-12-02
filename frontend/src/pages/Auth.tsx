@@ -14,7 +14,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/auth";
+const API_URL = "https://tripgenie-ai-vq7k.onrender.com/api/auth";
 
 export default function Auth() {
   const location = useLocation();

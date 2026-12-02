@@ -9,7 +9,7 @@ import {
   Clock, Map, RotateCcw, Bookmark
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/ai/generate";
+const API_URL = "https://tripgenie-ai-vq7k.onrender.com/api/ai/generate";
 
 type Trip = {
   _id: string;
