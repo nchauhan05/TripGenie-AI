@@ -136,7 +136,11 @@ router.delete(
   authenticateUser,
   async (req: Request, res: Response) => {
     try {
-      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      const tripId = Array.isArray(req.params.id)
+        ? req.params.id[0]
+        : req.params.id;
+
+      if (!tripId || !mongoose.Types.ObjectId.isValid(tripId)) {
         return res.status(400).json({
           success: false,
           message: "Invalid trip ID",
@@ -144,7 +148,7 @@ router.delete(
       }
 
       const trip = await Trip.findOneAndDelete({
-        _id: req.params.id,
+        _id: tripId,
         userId: res.locals.userId,
       });
 

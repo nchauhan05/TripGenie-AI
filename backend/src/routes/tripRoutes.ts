@@ -12,7 +12,7 @@ if (!JWT_SECRET) {
   throw new Error("JWT_SECRET is missing in .env file");
 }
 
-// Authentication middleware
+// AUTHENTICATION MIDDLEWARE
 const authenticateUser = (
   req: Request,
   res: Response,
@@ -29,6 +29,7 @@ const authenticateUser = (
     }
 
     const token = authHeader.split(" ")[1];
+
     const decoded = jwt.verify(token, JWT_SECRET!) as {
       userId: string;
     };
@@ -126,7 +127,7 @@ const generateItinerary = (
   const budgetBreakdown = {
     accommodation: Math.round(budget * 0.35),
     food: Math.round(budget * 0.25),
-    transport: Math.round(budget * 0.20),
+    transport: Math.round(budget * 0.2),
     activities: Math.round(budget * 0.15),
     other: Math.round(budget * 0.05),
     total: budget,
@@ -244,7 +245,11 @@ router.delete(
   authenticateUser,
   async (req: Request, res: Response) => {
     try {
-      if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      const tripId = Array.isArray(req.params.id)
+        ? req.params.id[0]
+        : req.params.id;
+
+      if (!tripId || !mongoose.Types.ObjectId.isValid(tripId)) {
         return res.status(400).json({
           success: false,
           message: "Invalid trip ID",
@@ -252,7 +257,7 @@ router.delete(
       }
 
       const trip = await Trip.findOneAndDelete({
-        _id: req.params.id,
+        _id: tripId,
         userId: res.locals.userId,
       });
 

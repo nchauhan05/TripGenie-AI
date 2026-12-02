@@ -1,6 +1,5 @@
 
 import express, { Request, Response } from "express";
-import { GoogleGenAI } from "@google/genai";
 import jwt from "jsonwebtoken";
 import Trip from "../models/Trip";
 
@@ -17,8 +16,6 @@ if (!jwtSecret) {
   throw new Error("JWT_SECRET is missing in .env");
 }
 
-const ai = new GoogleGenAI({ apiKey });
-
 router.post("/generate", async (req: Request, res: Response) => {
   try {
     // Verify login token
@@ -32,6 +29,7 @@ router.post("/generate", async (req: Request, res: Response) => {
     }
 
     const token = authHeader.split(" ")[1];
+
     const decoded = jwt.verify(token, jwtSecret) as jwt.JwtPayload & {
       userId: string;
     };
@@ -55,6 +53,10 @@ router.post("/generate", async (req: Request, res: Response) => {
         message: "Please provide valid trip details.",
       });
     }
+
+    // Dynamically import Gemini SDK
+    const { GoogleGenAI } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `
 You are TripGenie, a helpful travel planning assistant.
@@ -174,7 +176,10 @@ The budget breakdown total must not exceed INR ${budget}.
   } catch (error: any) {
     console.error("Gemini itinerary error:", error);
 
-    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError"
+    ) {
       return res.status(401).json({
         success: false,
         message: "Your session has expired. Please login again.",
