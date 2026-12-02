@@ -11,7 +11,23 @@ import aiRoutes from "./routes/aiRoutes";
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({ origin: "http://localhost:5173" }));
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://trip-genie-fpg46ia3w-nirjala5.vercel.app",
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+  })
+);
+
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -42,14 +58,14 @@ const startServer = async () => {
     const mongoURI = process.env.MONGO_URI;
 
     if (!mongoURI) {
-      throw new Error("MONGO_URI is missing in .env file");
+      throw new Error("MONGO_URI is missing in environment variables");
     }
 
     await mongoose.connect(mongoURI);
     console.log("MongoDB Connected Successfully!");
 
     app.listen(PORT, () => {
-      console.log(`TripGenie AI server running on http://localhost:${PORT}`);
+      console.log(`TripGenie AI server running on port ${PORT}`);
     });
   } catch (error) {
     console.error("Server startup failed:", error);
